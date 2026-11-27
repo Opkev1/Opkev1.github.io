@@ -40,6 +40,9 @@ nav button[aria-current=true]{background:#f6ede4;color:#221a26;border-color:#f6e
 .hint{text-shadow:0 1px 6px rgba(0,0,0,.6);position:fixed;left:50%;bottom:20px;transform:translateX(-50%);color:rgba(246,237,228,.78);font-size:14px;text-align:center;max-width:calc(100% - 32px);pointer-events:none;transition:opacity .3s;z-index:3}
 .tip{position:fixed;z-index:6;pointer-events:none;background:#f6ede4;color:#221a26;font-size:13px;font-weight:500;padding:5px 11px;border-radius:999px;transform:translate(14px,14px);opacity:0;transition:opacity .15s;white-space:nowrap}
 .tip.on{opacity:1}
+.bub{position:fixed;z-index:2;pointer-events:none;transform:translate(-50%,-100%);background:#fbf3e6;color:#3a2a28;font-size:14px;font-weight:500;padding:9px 16px;border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;opacity:0;transition:opacity .3s}
+.bub::after{content:"";position:absolute;left:50%;bottom:-7px;width:14px;height:14px;margin-left:-7px;background:#fbf3e6;transform:rotate(45deg)}
+.bub.on{opacity:1}
 .panel{position:fixed;z-index:4;top:84px;right:max(2.5vw,16px);bottom:20px;width:min(410px,calc(100% - 32px));background:var(--paper);color:var(--ink);border-radius:20px;padding:30px 28px;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.35);transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .panel.open{transform:none}
 .panel .x{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--mute);font-size:22px}
@@ -98,7 +101,7 @@ dt{color:var(--mute)}dd{margin:0}
 </style>
 </head>
 <body>
-<canvas id="c" tabindex="0" aria-label="林小舟的 3D 房间：拖动转身，点击物件探索"></canvas>
+<canvas id="c" tabindex="0" aria-label="林小舟的 3D 房间：拖动转动房间，点击物件探索"></canvas>
 <div class="load" id="load">正在布置房间…</div>
 
 <header class="top">
@@ -113,7 +116,7 @@ dt{color:var(--mute)}dd{margin:0}
   </nav>
 </header>
 <button class="back" id="back" hidden>← 返回</button>
-<button class="turn l" id="tl" aria-label="向左转">‹</button><button class="turn r" id="tr" aria-label="向右转">›</button>
+<button class="turn l" id="tl" aria-label="向左转动房间">‹</button><button class="turn r" id="tr" aria-label="向右转动房间">›</button>
 
 <aside class="panel" id="panel" aria-live="polite"><button class="x" id="px" aria-label="关闭">×</button><div id="pc"></div></aside>
 <div class="card" id="card"><img id="cimg" alt=""><b id="ct"></b><span id="cm"></span></div>
@@ -123,6 +126,7 @@ dt{color:var(--mute)}dd{margin:0}
   <p id="pd"></p><div class="num" id="pn"></div>
 </div>
 <div class="tip" id="tip"></div>
+<div class="bub" id="bub">想了解我些什么？点点看吧</div>
 <div class="hint" id="hint"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -205,7 +209,7 @@ async function main(){
 
  /* 灯光 */
  S.add(new T.HemisphereLight('#ffe9d6','#3a2630',.5));
- const pend=new T.PointLight('#ffd3a0',1.15,12,1);pend.position.set(0,2.6,0);pend.castShadow=true;pend.shadow.mapSize.set(1024,1024);pend.shadow.bias=-.003;S.add(pend);
+ const pend=new T.PointLight('#ffd3a0',1.15,12,1);pend.position.set(0,3.1,0);pend.castShadow=true;pend.shadow.mapSize.set(1024,1024);pend.shadow.bias=-.003;S.add(pend);
  const floorL=new T.PointLight('#ffc78a',.75,6,1);floorL.position.set(-3.35,1.65,2.6);S.add(floorL);
  const archL=new T.PointLight('#ffd7a8',.5,4,1);archL.position.set(-3.4,1.6,0);S.add(archL);
  const winL=new T.PointLight('#a9b6ff',.35,5,1);winL.position.set(0,1.8,3.3);S.add(winL);
@@ -213,10 +217,7 @@ async function main(){
  /* 地板与天花板 */
  const floorTex=tx(cv(1024,1024,(x,W)=>{x.fillStyle='#5b3d29';x.fillRect(0,0,W,W);for(let r=0;r<16;r++){let xx=-rnd()*220;while(xx<W){const len=220+rnd()*320;x.fillStyle=shade('#a3734d',(rnd()-.5)*.28);x.fillRect(xx,r*64,len-3,61);xx+=len}}grain(x,W,W)}));
  box(8,.2,8,mat('#ffffff',{map:floorTex,roughness:.62}),0,-.1,0,S,false);
- box(8.2,.1,8.2,mat('#eadbcb',{roughness:.95}),0,3.25,0,S,false);
- cyl(.008,.008,.5,'#2a211d',0,2.95,0);
- const pshade=new T.Mesh(new T.ConeGeometry(.3,.26,32,1,true),mat('#c9785c',{side:T.DoubleSide,roughness:.6}));pshade.position.set(0,2.62,0);S.add(pshade);
- const pb=new T.Mesh(new T.SphereGeometry(.06,12,8),new T.MeshBasicMaterial({color:'#fff0d0'}));pb.position.set(0,2.52,0);S.add(pb);
+ box(8.7,.5,8.7,mat('#3a2a33',{roughness:.95}),0,-.45,0,S,false);
 
  /* 四面墙 */
  const wallA=mat('#c9785c',{roughness:.95}),wallB=mat('#bf6f54',{roughness:.95}),cap=mat('#ecd5bf'),wal=mat('#4a3426',{roughness:.7});
@@ -291,6 +292,24 @@ async function main(){
  const ep=new T.Mesh(new T.BoxGeometry(.36,.012,.24),[mat('#efe4d0'),mat('#efe4d0'),mat('#fff',{map:env}),mat('#efe4d0'),mat('#efe4d0'),mat('#efe4d0')]);ep.position.y=.013;ep.rotation.y=.15;ep.castShadow=true;CT.add(ep);
  PAR=S;
 
+
+ /* 房间里的我 */
+ const ME3=tag(new T.Group(),'about');ME3.position.set(.2,0,.5);S.add(ME3);
+ const skin=mat('#e3936a',{roughness:.7}),hair=mat('#2a1c1c',{roughness:.6}),jean=mat('#8fbcc0',{roughness:.85}),shirt=mat('#f6efe4',{roughness:.85}),shoe=mat('#fbf7f0');
+ const part=(geo,m,x,y,z,sx=1,sy=1,sz=1)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;ME3.add(o);return o};
+ [-.1,.1].forEach(x=>{part(new T.CylinderGeometry(.075,.085,.72,14),jean,x,.42,0);part(new T.SphereGeometry(.09,14,10),shoe,x,.06,.04,1,.6,1.4)});
+ part(new T.CylinderGeometry(.19,.21,.16,18),jean,0,.82,0);
+ part(new T.CylinderGeometry(.17,.21,.42,18),shirt,0,1.08,0);
+ const tee=tx(cv(128,64,(x,W,H)=>{x.fillStyle='#f6efe4';x.fillRect(0,0,W,H);x.fillStyle='#c9785c';x.font='700 26px Sora,sans-serif';x.textAlign='center';x.fillText('GAME',W/2,40)}));
+ const tp=part(new T.PlaneGeometry(.2,.1),new T.MeshStandardMaterial({map:tee,roughness:.9}),0,1.1,.205);tp.castShadow=false;
+ [-1,1].forEach(k=>{const a=part(new T.CylinderGeometry(.05,.045,.46,10),skin,k*.25,1.02,0);a.rotation.z=k*.22;part(new T.SphereGeometry(.07,12,8),shirt,k*.21,1.24,0)});
+ part(new T.CylinderGeometry(.05,.05,.08,10),skin,0,1.32,0);
+ part(new T.SphereGeometry(.22,24,18),skin,0,1.52,0,1,1.05,1);
+ part(new T.SphereGeometry(.235,24,18,0,Math.PI*2,0,Math.PI*.55),hair,0,1.55,-.01);
+ part(new T.SphereGeometry(.1,16,12),hair,0,1.8,-.06);
+ [-.08,.08].forEach(x=>{part(new T.SphereGeometry(.028,10,8),mat('#1b1414'),x,1.53,.2);part(new T.SphereGeometry(.035,10,8),mat('#f08a8a'),x*1.45,1.46,.18,1,.6,.4)});
+ ME3.traverse(o=>{if(o.isMesh)o.userData.part=1});
+
  /* 画廊拱门 */
  const AR=tag(new T.Group(),'gallery');S.add(AR);
  box(.26,2.72,.12,wal,-3.97,1.36,-1.56,AR);box(.26,2.72,.12,wal,-3.97,1.36,1.56,AR);box(.26,.14,3.24,wal,-3.97,2.67,0,AR);
@@ -299,6 +318,13 @@ async function main(){
   [[.08,.22,.12,.3],[.24,.31,.07,.18],[.8,.22,.12,.3],[.69,.31,.07,.18]].forEach(([a,b,c,d])=>{x.fillStyle='rgba(90,50,35,.45)';x.fillRect(a*W,b*H,c*W,d*H)});
   x.fillStyle='#2a1810';x.font='700 40px "Noto Sans SC",sans-serif';x.textAlign='center';x.fillText('作品画廊 →',W/2,H*.2)}));
  const archGlow=new T.Mesh(new T.PlaneGeometry(3,2.6),basic(archTex));archGlow.rotation.y=Math.PI/2;archGlow.position.set(-4.02,1.3,0);AR.add(archGlow);
+
+
+ /* 离镜头近的墙自动隐藏 */
+ const WALLS=[[],[],[],[]],NRM=[V(0,0,-1),V(-1,0,0),V(0,0,1),V(1,0,0)];
+ S.children.slice().forEach(o=>{if(!o.isMesh)return;const p=o.position;if(Math.max(Math.abs(p.x),Math.abs(p.z))<3.8||p.y<-.05)return;
+  const k=Math.abs(p.z)>=Math.abs(p.x)?(p.z<0?0:2):(p.x<0?1:3);WALLS[k].push(o)});
+ WALLS[1].push(AR);WALLS[3].push(WK);
 
  /* 画廊走廊（进入时才显示） */
  const G=new T.Group();G.visible=false;S.add(G);
@@ -333,19 +359,19 @@ async function main(){
  const dust=new T.Points(dg,new T.PointsMaterial({color:'#ffdcae',size:.03,transparent:true,opacity:.55,depthWrite:false}));S.add(dust);
 
  /* ========= 镜头 ========= */
- const Q=Math.PI/2,EYE=V(0,1.55,0);
- const dirOf=y=>V(-Math.sin(y),0,-Math.cos(y));
- const WALL=['游戏书架','画廊入口','窗边','书桌'];
- const wallIdx=y=>((Math.round(y/Q)%4)+4)%4;
- const setFov=()=>{cam.fov=Math.min(80,Math.max(54,2*Math.atan(Math.tan(37*Math.PI/180)/cam.aspect)*180/Math.PI));cam.updateProjectionMatrix()};
+ const Q=Math.PI/2,CEN=V(0,.8,0);
+ const CORNER=['书架 · 画廊','画廊 · 窗边','窗边 · 书桌','书桌 · 书架'];
+ const cornerIdx=y=>((Math.round((y-Q/2)/Q)%4)+4)%4;
+ const setFov=()=>{cam.fov=Math.min(68,Math.max(36,2*Math.atan(Math.tan(18*Math.PI/180)*Math.max(1,1.5/cam.aspect))*180/Math.PI));cam.updateProjectionMatrix()};
  setFov();
  const tanH=()=>Math.tan(T.MathUtils.degToRad(cam.fov/2));
  const wide=()=>innerWidth>720;
+ const roomView=y=>fit(CEN,V(Math.sin(y),.9,Math.cos(y)),11,wide()?10.4:8.6);
  function fit(look,dir,d,w,pan){const a=cam.aspect,dist=Math.max(d,w/2/(tanH()*a));const l=look.clone(),p=look.clone().add(dir.clone().normalize().multiplyScalar(dist));
   if(pan){if(wide()){const s=Math.min(440,innerWidth*.45)/innerWidth*dist*tanH()*a,f=dir.clone().negate(),r=V(-f.z,0,f.x).normalize();l.addScaledVector(r,s);p.addScaledVector(r,s)}else{const s=.29*2*dist*tanH();l.y-=s;p.y-=s}}
   return {p,l}}
  function viewFor(v,a){
-  if(v==='room')return {p:EYE.clone(),l:EYE.clone().addScaledVector(dirOf(yawT),5)};
+  if(v==='room')return roomView(yawT);
   if(v==='shelf')return fit(V(0,1.2,-3.8),V(0,.06,1),2.6,3.0,selDisc>=0);
   if(v==='about')return fit(V(3.75,1.15,-.2),V(-1,.3,0),1.9,2.0,true);
   if(v==='work')return fit(V(3.95,2.2,0),V(-1,-.08,0),1.8,1.9,true);
@@ -353,9 +379,9 @@ async function main(){
   if(v==='gal'){const x=-4.6-3.5*a;return {p:V(x,1.6,0),l:V(x-6,1.2,0)}}
   if(v==='paint'){const P=paintings[a],d=Math.min(2.9,Math.max(2.1,.75/(tanH()*cam.aspect)));const yo=wide()?0:.25;return {p:V(P.x,1.5-yo,P.side*(1.58-d)),l:V(P.x,1.5-yo,P.side*1.58)}}
  }
- const FACE={shelf:0,gal:1,paint:1,about:3,work:3,contact:3};
- let state='room',galIdx=0,curPaint=-1,hoverDisc=-1,selDisc=-1,hovered=null,tw=null,yaw=0,yawT=0,free=true,look=0,lookT=0,drag=null;
- const near=k=>{let d=(k*Q-yawT)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;return yawT+d};
+ const FACE={shelf:[0,3],gal:[0,1],paint:[0,1],about:[2,3],work:[2,3],contact:[2,3]};
+ let state='room',galIdx=0,curPaint=-1,hoverDisc=-1,selDisc=-1,hovered=null,tw=null,yaw=Q/2,yawT=Q/2,free=true,look=0,lookT=0,drag=null;
+ const near=ks=>{let best=null;ks.forEach(k=>{let d=(Q/2+k*Q-yawT)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(best===null||Math.abs(d)<Math.abs(best))best=d});return yawT+best};
  const cur=viewFor('room');
  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
  function tweenTo(b,done){const d=cur.p.distanceTo(b.p)+cur.l.distanceTo(b.l)*.3;tw={a:{p:cur.p.clone(),l:cur.l.clone()},b,t:0,d:RM?.01:Math.min(1.6,Math.max(.7,d/8)),done}}
@@ -363,7 +389,7 @@ async function main(){
  /* ========= 界面 ========= */
  const panel=$('#panel'),pc=$('#pc'),tip=$('#tip'),card=$('#card'),plq=$('#plaque');
  const HINT={shelf:NOHOVER?'点一下光碟让它弹出，再点一下查看详情':'把鼠标移到光碟上，它会弹出来；点击查看详情',gal:'点击走廊尽头或地上的光圈往前走 · 点击两边的画近看',paint:'← → 切换作品 · Esc 回到走廊',about:'',work:'',contact:''};
- const roomHint=()=>`${WALL[wallIdx(yawT)]} · ${NOHOVER?'左右滑动转身，点物件探索':'拖动鼠标转身，点击物件探索'}`;
+ const roomHint=()=>`${CORNER[cornerIdx(yawT)]} · ${NOHOVER?'左右滑动转动房间，点物件探索':'拖动鼠标转动房间，点击物件或小人探索'}`;
  const LBL={shelf:'游戏光碟架',about:'关于我',work:'经历',contact:'联系我',gallery:'走进作品画廊',forward:'往前走',home:'回到房间'};
  const html={
   about:()=>`<p class="kick">关于我</p><h2>你好，我是${esc(ME.name)}</h2><p class="lede">${esc(ME.role)}，现居${esc(ME.city)}。</p>${ME.bio.map(b=>`<p>${esc(b)}</p>`).join('')}<h3>常用工具</h3><ul class="tags">${ME.tools.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><div class="go"><button class="btn" data-go="shelf">看看我做的游戏 <span>→</span></button><button class="btn" data-go="gal">逛逛作品画廊 <span>→</span></button></div><p class="note">示例内容，发来你的真实信息后替换。</p>`,
@@ -395,7 +421,7 @@ async function main(){
   ui();
  }
  function openGame(i){selDisc=i;hoverDisc=i;hideCard();openPanel(html.game(i));$('#hint').style.opacity=0;tweenTo(viewFor('shelf'))}
- function turn(k){if(state!=='room')return;yawT=Math.round(yawT/Q)*Q+k*Q;ui()}
+ function turn(k){if(state!=='room')return;yawT=Math.round((yawT-Q/2)/Q)*Q+Q/2+k*Q;ui()}
  function back(){if(selDisc>=0){selDisc=-1;closePanel();ui();tweenTo(viewFor('shelf'));return}if(state==='paint')return go('gal',galIdx);if(state!=='room')go('room')}
 
  /* ========= 拾取 ========= */
@@ -415,10 +441,10 @@ async function main(){
   if(h&&e){tip.textContent=h.act==='paint'?ART[h.obj.userData.i].t:LBL[h.act];tip.style.left=e.clientX+'px';tip.style.top=e.clientY+'px';tip.classList.add('on')}else tip.classList.remove('on');
  }
  const SENS=()=>Q/Math.max(260,innerWidth*.42);
- canvas.addEventListener('pointerdown',e=>{if(e.button>0)return;drag={x:e.clientX,y:e.clientY,y0:yaw,s0:Math.round(yaw/Q)*Q,moved:false};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+ canvas.addEventListener('pointerdown',e=>{if(e.button>0)return;drag={x:e.clientX,y:e.clientY,y0:yaw,s0:Math.round((yaw-Q/2)/Q)*Q+Q/2,moved:false};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
  canvas.addEventListener('pointermove',e=>{
   if(drag){const dx=e.clientX-drag.x;if(!drag.moved&&Math.hypot(dx,e.clientY-drag.y)>8){drag.moved=true;setHover(null);canvas.style.cursor='grabbing'}
-   if(drag.moved){if(state==='room'&&free){yaw=yawT=drag.y0+dx*SENS()}else if(state==='gal'||state==='paint'){lookT=Math.max(-1,Math.min(1,dx*SENS()))}}return}
+   if(drag.moved){if(state==='room'&&free){yaw=yawT=drag.y0-dx*SENS()}else if(state==='gal'||state==='paint'){lookT=Math.max(-1,Math.min(1,dx*SENS()))}}return}
   if(e.pointerType==='mouse'&&!tw)setHover(pick(e),e)});
  canvas.addEventListener('pointerleave',()=>{if(!drag)setHover(null)});
  const endDrag=e=>{if(!drag)return;const d=drag;drag=null;canvas.style.cursor='';
@@ -438,12 +464,12 @@ async function main(){
   go(act)}
  addEventListener('keydown',e=>{
   if(e.key==='Escape')return back();
-  if(state==='room'){if(e.key==='ArrowLeft'||e.key==='a')turn(1);if(e.key==='ArrowRight'||e.key==='d')turn(-1)}
+  if(state==='room'){if(e.key==='ArrowLeft'||e.key==='a')turn(-1);if(e.key==='ArrowRight'||e.key==='d')turn(1)}
   if(state==='gal'){if(e.key==='ArrowUp'||e.key==='w')go('gal',Math.min(galIdx+1,STN-1));if(e.key==='ArrowDown'||e.key==='s')galIdx>0?go('gal',galIdx-1):go('room')}
   if(state==='paint'){if(e.key==='ArrowRight')go('paint',(curPaint+1)%ART.length);if(e.key==='ArrowLeft')go('paint',(curPaint+ART.length-1)%ART.length)}});
  $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.v,0)});
  $('#back').addEventListener('click',back);
- $('#tl').addEventListener('click',()=>turn(1));$('#tr').addEventListener('click',()=>turn(-1));
+ $('#tl').addEventListener('click',()=>turn(-1));$('#tr').addEventListener('click',()=>turn(1));
  $('#px').addEventListener('click',()=>{if(selDisc>=0)return back();go(state==='shelf'?'shelf':'room')});
  $('#pprev').addEventListener('click',()=>go('paint',(curPaint+ART.length-1)%ART.length));
  $('#pnext').addEventListener('click',()=>go('paint',(curPaint+1)%ART.length));
@@ -452,14 +478,19 @@ async function main(){
  addEventListener('resize',()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;setFov();const v=viewFor(state==='gal'||state==='paint'?state:state,state==='paint'?curPaint:galIdx);if(tw)tw.b=v;else{cur.p.copy(v.p);cur.l.copy(v.l)}});
 
  /* ========= 循环 ========= */
- const clock=new T.Clock(),L=V(0,0,0),up=V(0,1,0);
+ const clock=new T.Clock(),L=V(0,0,0),up=V(0,1,0),VD=V(0,0,0),BP=V(0,0,0),bub=$('#bub');
  function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   if(tw){tw.t+=dt/tw.d;const k=tw.t>=1?1:ease(tw.t);cur.p.lerpVectors(tw.a.p,tw.b.p,k);cur.l.lerpVectors(tw.a.l,tw.b.l,k);if(tw.t>=1){const f=tw.done;tw=null;f&&f()}}
-  if(state==='room'&&free&&!tw){if(!drag)yaw+=(yawT-yaw)*Math.min(1,dt*(RM?60:8));cur.p.copy(EYE);cur.l.copy(EYE).addScaledVector(dirOf(yaw),5)}
+  if(state==='room'&&free&&!tw){if(!drag)yaw+=(yawT-yaw)*Math.min(1,dt*(RM?60:8));const rv=roomView(yaw);cur.p.copy(rv.p);cur.l.copy(rv.l)}
   look+=(lookT-look)*Math.min(1,dt*(drag?20:5));
   cam.position.copy(cur.p);L.copy(cur.l);
   if(Math.abs(look)>1e-4&&(state==='gal'||state==='paint'))L.sub(cur.p).applyAxisAngle(up,look).add(cur.p);
   cam.lookAt(L);
+  VD.copy(L).sub(cam.position);VD.y=0;VD.normalize();
+  for(let k=0;k<4;k++){const vis=NRM[k].dot(VD)>-.15||state==='gal'||state==='paint';WALLS[k].forEach(o=>o.visible=vis)}
+  const fy=Math.atan2(cam.position.x-ME3.position.x,cam.position.z-ME3.position.z);let dy=fy-ME3.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));ME3.rotation.y+=dy*Math.min(1,dt*6);
+  ME3.children.forEach(o=>{});ME3.scale.y=1+(RM?0:Math.sin(t*2.2)*.012);
+  if(state==='room'&&!tw&&!drag){BP.set(ME3.position.x,2.15,ME3.position.z).project(cam);bub.style.left=((BP.x+1)/2*innerWidth)+'px';bub.style.top=((1-BP.y)/2*innerHeight)+'px';bub.classList.add('on')}else bub.classList.remove('on');
   discs.forEach((d,i)=>{const tg=(i===hoverDisc||i===selDisc)?1:0;d.k+=(tg-d.k)*Math.min(1,dt*(RM?60:9));const k=d.k;
    d.m.position.set(d.base.x,d.base.y+k*.05,d.base.z+k*.36);d.m.rotation.y=-k*Math.PI/2*.88;d.disc.position.y=k*.13;d.disc.rotation.x=RM?0:t*k*2});
   if(FW.visible){const s=1+Math.sin(t*3)*.07;ring.scale.set(s,s,1);ring.material.opacity=.6+Math.sin(t*3)*.3}
