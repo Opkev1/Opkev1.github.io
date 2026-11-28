@@ -349,8 +349,8 @@ async function main(){
  try{await Promise.race([Promise.all([document.fonts.load('700 30px "Noto Sans SC"',allText),document.fonts.load('500 20px Sora','Fog 2025')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
 
  const canvas=$('#c');
- const R=new T.WebGLRenderer({canvas,antialias:true});
- const PR=()=>Math.max(.7,Math.min(devicePixelRatio,1.5,Math.sqrt(2.2e6/(innerWidth*innerHeight))));R.setPixelRatio(PR());R.setSize(innerWidth,innerHeight);
+ const R=new T.WebGLRenderer({canvas,antialias:devicePixelRatio<1.5,powerPreference:'low-power'});
+ let QS=1;const PR=()=>Math.max(.6,QS*Math.min(devicePixelRatio,1.25,Math.sqrt(1.4e6/(innerWidth*innerHeight))));R.setPixelRatio(PR());R.setSize(innerWidth,innerHeight);
  R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;
  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;
  const S=new T.Scene();S.background=new T.Color('#221a26');
@@ -368,7 +368,7 @@ async function main(){
  /* 灯光：黑色房间靠暖光和电视灯带撑起氛围 */
  S.add(new T.HemisphereLight('#ece6e6','#121012',.42));
  const pend=new T.PointLight('#ffe8d8',.9,12,1);pend.position.set(0,3.1,0);S.add(pend);
- const sun=new T.DirectionalLight('#ffe6cc',.3);sun.position.set(3,9,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.001;S.add(sun);
+ const sun=new T.DirectionalLight('#ffe6cc',.3);sun.position.set(3,9,4);sun.castShadow=true;sun.shadow.mapSize.set(768,768);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.001;S.add(sun);
  const floorL=new T.PointLight('#ffb470',1.2,5.5,1);floorL.position.set(-2.0,1.75,-3.4);S.add(floorL);
  const tvL=new T.PointLight('#ff3344',.55,4.5,1);tvL.position.set(1.9,1.4,-3.5);S.add(tvL);
 
@@ -987,15 +987,18 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
   SH.getWorldQuaternion(fq2);const s0=fq2.clone();s0.slerp(fq,Math.min(1,e*2.5));d.m.quaternion.copy(fq2.invert().multiply(s0))}
  let shadowDirty=1,frame=0,lastAct=0,lastDraw=0;
  const kick=()=>{lastAct=performance.now()};
- addEventListener('pointermove',kick,{passive:true});addEventListener('pointerdown',kick);addEventListener('wheel',kick,{passive:true});addEventListener('keydown',kick);
+ addEventListener('pointermove',kick,{passive:true});addEventListener('pointerdown',kick);addEventListener('wheel',kick,{passive:true});addEventListener('keydown',kick);let away=false;addEventListener('blur',()=>away=true);addEventListener('focus',()=>{away=false;kick()});document.addEventListener('visibilitychange',()=>{away=document.hidden;if(!away)kick()});let slow=0,fast=0;
  const clock=new T.Clock(),L=V(0,0,0),up=V(0,1,0),VD=V(0,0,0),BP=V(0,0,0),bub=$('#bub');
  function loop(now){requestAnimationFrame(loop);
   const moving=!!fly||Math.abs(vis-(state==='room'?1:0))>.01||poof<1||poseNext!==poseCur||bDir!==0||tw||drag||pinch||Math.abs(yaw-yawT)>1e-3||Math.abs(look-lookT)>1e-3||discs.some(d=>Math.abs(((d===discs[hoverDisc]||d===discs[selDisc])?1:0)-d.k)>.002);
   if(moving)kick();
-  const active=now-lastAct<1500;
-  if(now-lastDraw<(active?16:50))return;
+  const idle=now-lastAct,active=idle<1500;
+  if(away&&!moving)return;
+  if(idle>8000&&!shadowDirty&&!hoverEv){clock.getDelta();return}
+  const gap=now-lastDraw;if(gap<(active?32:100))return;
+  if(active&&lastDraw){if(gap>60){if(++slow>40&&QS>.6){QS-=.15;slow=0;R.setPixelRatio(PR())}}else{slow=0;if(gap<40&&++fast>300&&QS<1){QS=Math.min(1,QS+.15);fast=0;R.setPixelRatio(PR())}}}
   lastDraw=now;
-  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
   if(tw){tw.t+=dt/tw.d;const k=tw.t>=1?1:ease(tw.t);cur.p.lerpVectors(tw.a.p,tw.b.p,k);cur.l.lerpVectors(tw.a.l,tw.b.l,k);if(tw.t>=1){const f=tw.done;tw=null;f&&f()}}
   if(state==='room'&&free&&!tw){if(!drag)yaw+=(yawT-yaw)*Math.min(1,dt*(RM?60:8));const rv=roomView(yaw);cur.p.copy(rv.p);cur.l.copy(rv.l)}
   look+=(lookT-look)*Math.min(1,dt*(drag?20:5));
@@ -1004,7 +1007,7 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
   cam.lookAt(L);
   badgeStep(dt,t);flyStep(dt,t);
   if(hoverEv&&!drag){setHover(pick(hoverEv),hoverEv);hoverEv=null}
-  if(shadowDirty||(active&&++frame%20===0)){R.shadowMap.needsUpdate=true;shadowDirty=0}
+  if(shadowDirty||(active&&++frame%30===0)){R.shadowMap.needsUpdate=true;shadowDirty=0}
   VD.copy(L).sub(cam.position);VD.y=0;VD.normalize();
   for(let k=0;k<4;k++){const vis=NRM[k].dot(VD)>-.15||state==='gal'||state==='paint';WALLS[k].forEach(o=>o.visible=vis)}
   animPose(t,dt);if(!RM)swim(t);
