@@ -15,7 +15,7 @@ PICTURE: 全屏 3D 房间：光碟书架、书桌显示器、软木板、信封�
 COLOUR and TYPE: 陶土墙 + 胡桃木 + 深梅色夜空，钴蓝点缀；Sora + Noto Sans SC
 LAYOUT: 画布铺满；左上名字，右上导航；右侧抽屉面板（手机为底部抽屉），画作下方展签
 */
-:root{color-scheme:light dark;--night:#221a26;--paper:light-dark(#fbf6ef,#2a2230);--ink:light-dark(#1f1817,#f3ebe2);--mute:light-dark(#6e605a,#b9a99f);--line:light-dark(#e7dbce,#43384a);--clay:#c9785c;--cobalt:#3557e0;--glass:rgba(255,248,240,.1)}
+:root{color-scheme:light dark;--night:#221a26;--paper:light-dark(#fbf6ef,#2a2230);--ink:light-dark(#1f1817,#f3ebe2);--mute:light-dark(#6e605a,#b9a99f);--line:light-dark(#e7dbce,#43384a);--clay:#c9785c;--cobalt:#3557e0;--glass:rgba(30,24,32,.72)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--night)}
@@ -30,17 +30,17 @@ button{font:inherit;cursor:pointer}
 .me span{font-size:13px;opacity:.72}
 nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
 nav::-webkit-scrollbar{display:none}
-nav button,.back{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,240,225,.2);background:var(--glass);color:#f6ede4;font-size:15px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:background .2s,color .2s}
+nav button,.back{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,240,225,.2);background:var(--glass);color:#f6ede4;font-size:15px;transition:background .2s,color .2s}
 nav button:hover,.back:hover{background:rgba(255,248,240,.2)}
 nav button[aria-current=true]{background:#f6ede4;color:#221a26;border-color:#f6ede4}
-.turn{position:fixed;top:50%;z-index:3;width:52px;height:52px;margin-top:-26px;border-radius:50%;border:1px solid rgba(255,240,225,.25);background:rgba(34,26,38,.35);color:#f6ede4;font-size:26px;line-height:1;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.turn{position:fixed;top:50%;z-index:3;width:52px;height:52px;margin-top:-26px;border-radius:50%;border:1px solid rgba(255,240,225,.25);background:rgba(34,26,38,.7);color:#f6ede4;font-size:26px;line-height:1;}
 .turn:hover{background:rgba(34,26,38,.6)}.turn.l{left:max(2vw,12px)}.turn.r{right:max(2vw,12px)}.turn[hidden]{display:none}
 .back{position:fixed;left:max(2.5vw,16px);top:16px;z-index:6;width:44px;padding:0!important;font-size:20px!important}
 body.sub .me{margin-left:56px}
 .fade{position:fixed;inset:0;z-index:8;background:#0b0a0d;opacity:0;pointer-events:none;transition:opacity .3s}.fade.on{opacity:1}
 .gn{position:fixed;left:50%;transform:translateX(-50%);z-index:2;pointer-events:none;color:rgba(40,30,28,.5);font-size:14px;font-weight:500;display:none}.gn.up{top:110px}.gn.dn{bottom:56px}body.ing .gn{display:block}
 .back[hidden]{display:none}
-.zoom{position:fixed;z-index:3;left:50%;bottom:46px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:4px;border-radius:999px;background:rgba(34,26,38,.45);border:1px solid rgba(255,240,225,.2);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.zoom{position:fixed;z-index:3;left:50%;bottom:46px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:4px;border-radius:999px;background:rgba(34,26,38,.75);border:1px solid rgba(255,240,225,.2);}
 .zoom[hidden]{display:none}
 .zoom button{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:#f6ede4;font-size:22px}
 .zoom button:hover{background:rgba(255,248,240,.15)}
@@ -100,7 +100,7 @@ dt{color:var(--mute)}dd{margin:0}
 .pbar button{width:44px;height:40px;border:0;border-radius:8px;background:transparent;color:#ece8f4;font-size:20px}.pbar button:hover{background:#2a2635}
 .pfr{aspect-ratio:16/9;width:100%;background:#000}.pfr iframe{width:100%;height:100%;border:0;display:block}
 button.play{width:100%;border:0;cursor:pointer;font-family:inherit}
-.ov{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:rgba(6,5,9,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:ovin .3s ease}
+.ov{position:fixed;inset:0;z-index:7;display:grid;place-items:center;padding:16px;background:rgba(6,5,9,.55);animation:ovin .3s ease}
 .ov[hidden]{display:none}
 @keyframes ovin{from{opacity:0}to{opacity:1}}
 #badgeOv{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;pointer-events:none;justify-items:end;align-items:center;padding:84px max(2.5vw,16px) 20px}
@@ -305,7 +305,7 @@ const WORK=[
    {n:'Weaving story into every failure is something I keep learning from.',last:'Aug 2026'},
    {n:'A game you can only play once and remember forever.',last:'Dec 2025'},
    {n:'Proof that words can be the best gameplay.',last:'Nov 2025'}],
-  alb:[['Jay','Jay Chou'],['Beginner','Joker Xue'],['An Unexpected Journey','Joker Xue'],["What's Going On…?",'Eason Chan'],['She Says','JJ Lin'],['UPTILL','—'],["I'm OK",'David Tao'],['Starboy','The Weeknd']],
+  alb:[['She Says','JJ Lin'],['Jay','Jay Chou'],['Starboy','The Weeknd'],["I'm OK",'David Tao'],['An Unexpected Journey','Joker Xue'],["What's Going On…?",'Eason Chan'],['Beginner','Joker Xue'],['IMGOOD','Rapater']],
   links:['itch.io','YouTube','Website']};
  const loc=(arr,en,i)=>ZH()?arr[i]:Object.assign({},arr[i],en[i]);
  const gmL=i=>loc(GAMES,EN.games,i),arL=i=>loc(ART,EN.art,i),hbL=i=>loc(HOBBY,EN.hobby,i),plL=i=>loc(PLAYED,EN.played,i),meL=()=>ZH()?ME:Object.assign({},ME,EN.me);
@@ -350,7 +350,7 @@ async function main(){
 
  const canvas=$('#c');
  const R=new T.WebGLRenderer({canvas,antialias:devicePixelRatio<1.5,powerPreference:'low-power'});
- let QS=1;const PR=()=>Math.max(.6,QS*Math.min(devicePixelRatio,1.25,Math.sqrt(1.15e6/(innerWidth*innerHeight))));R.setPixelRatio(PR());R.setSize(innerWidth,innerHeight);
+ let QS=1;const PR=()=>Math.max(.8,QS*Math.min(devicePixelRatio,1.5,Math.sqrt(2.2e6/(innerWidth*innerHeight))));R.setPixelRatio(PR());R.setSize(innerWidth,innerHeight);
  R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;
  R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;
  const S=new T.Scene();S.background=new T.Color('#221a26');
@@ -368,7 +368,7 @@ async function main(){
  /* 灯光：黑色房间靠暖光和电视灯带撑起氛围 */
  S.add(new T.HemisphereLight('#ece6e6','#121012',.42));
  const pend=new T.PointLight('#ffe8d8',.9,12,1);pend.position.set(0,3.1,0);S.add(pend);
- const sun=new T.DirectionalLight('#ffe6cc',.3);sun.position.set(3,9,4);sun.castShadow=true;sun.shadow.mapSize.set(768,768);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.001;S.add(sun);
+ const sun=new T.DirectionalLight('#ffe6cc',.3);sun.position.set(3,9,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:20});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.001;S.add(sun);
  const floorL=new T.PointLight('#ffb470',1.2,5.5,1);floorL.position.set(-2.0,1.75,-3.4);S.add(floorL);
  const tvL=new T.PointLight('#ff3344',.55,4.5,1);tvL.position.set(1.9,1.4,-3.5);S.add(tvL);
 
@@ -426,7 +426,7 @@ async function main(){
    const c=A.clone().lerp(B,t);const d=Math.hypot(mx-cx,my-cy);if(d<.16||rnd()<.05)c.lerp(C,.75);c.offsetHSL(0,0,(rnd()-.5)*.08);
    g.fillStyle='#'+c.getHexString();g.strokeStyle=g.fillStyle;g.lineWidth=1;g.beginPath();g.moveTo(...p);g.lineTo(...q);g.lineTo(...o);g.closePath();g.fill();g.stroke()};
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=P[y][x],q=P[y][x+1],o=P[y+1][x],u=P[y+1][x+1];if(rnd()<.5){tri(p,q,u);tri(p,u,o)}else{tri(p,q,o);tri(q,u,o)}}}
- const ALBG=[];const ALB=[['Jay','周杰伦','#c8161d','#140c0c','#ff4a3a'],['初学者','薛之谦','#2a1550','#d0307a','#5fa8ff'],['意外','薛之谦','#a9cbe6','#1c2a44','#f2f4f6'],["What's Going On…?",'陈奕迅','#5a3a22','#10131f','#c9a25c'],['她说','林俊杰','#2b2630','#0e0c10','#d01818'],['UPTILL','—','#d8d8d8','#4a4a4a','#e8d21a'],["I'm OK",'陶喆','#f2c200','#1a1810','#c81e1e'],['Starboy','The Weeknd','#d5143e','#16207a','#f2c200']];
+ const ALBG=[];const ALB=[['她说','林俊杰','#2b2630','#0e0c10','#d01818'],['Jay','周杰伦','#c8161d','#140c0c','#ff4a3a'],['Starboy','The Weeknd','#d5143e','#16207a','#f2c200'],["I'm OK",'陶喆','#f2c200','#1a1810','#c81e1e'],['意外','薛之谦','#a9cbe6','#1c2a44','#f2f4f6'],["What's Going On…?",'陈奕迅','#5a3a22','#10131f','#c9a25c'],['初学者','薛之谦','#2a1550','#d0307a','#5fa8ff'],['IMGOOD','Rapater','#d8d8d8','#4a4a4a','#e8d21a']];
  ALB.forEach(([t,a,c1,c2,m],i)=>{const P=[[-3.5,2.56],[-2.93,2.34],[-2.37,2.62],[-3.42,1.96],[-2.86,1.76],[-2.3,2.04],[-3.3,2.5],[-2.72,1.96]],L=i>5,x=L?-3.96:P[i][0],y=P[i][1];
   const art=tx(cv(256,256,(g,W,H)=>lowpoly(g,W,H,c1,c2,m,i)));new T.TextureLoader().load('assets/albums/'+i+'.jpg',t=>{t.encoding=T.sRGBEncoding;art.image=t.image;art.needsUpdate=true;if(typeof kick==='function')try{kick()}catch(e){}});
   const f=tag(new T.Group(),'album',{i});ALBG.push(f);f.position.set(x,y,L?P[i][0]:-3.96);if(L)f.rotation.y=Math.PI/2;S.add(f);
@@ -995,8 +995,8 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
   const idle=now-lastAct,active=idle<1500;
   if(away&&!moving)return;
   if(idle>8000&&!shadowDirty&&!hoverEv){clock.getDelta();return}
-  const gap=now-lastDraw;if(gap<(active?32:100))return;
-  if(active&&lastDraw){if(gap>60){if(++slow>40&&QS>.6){QS-=.15;slow=0;R.setPixelRatio(PR())}}else{slow=0;if(gap<40&&++fast>300&&QS<1){QS=Math.min(1,QS+.15);fast=0;R.setPixelRatio(PR())}}}
+  const gap=now-lastDraw;if(gap<(active?15:100))return;
+  if(active&&lastDraw){if(gap>40){if(++slow>60&&QS>.85){QS-=.15;slow=0;R.setPixelRatio(PR())}}else{slow=0;if(gap<24&&++fast>300&&QS<1){QS=Math.min(1,QS+.15);fast=0;R.setPixelRatio(PR())}}}
   lastDraw=now;
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
   if(tw){tw.t+=dt/tw.d;const k=tw.t>=1?1:ease(tw.t);cur.p.lerpVectors(tw.a.p,tw.b.p,k);cur.l.lerpVectors(tw.a.l,tw.b.l,k);if(tw.t>=1){const f=tw.done;tw=null;f&&f()}}
@@ -1027,6 +1027,10 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
   if(n){g.dispose();o.geometry=n}
   [].concat(o.material).forEach(m=>{if(m&&m.isMeshStandardMaterial&&!m.flatShading){m.flatShading=true;m.needsUpdate=true}})};
  S.traverse(LP);
+ {const PH=new Map(),cv2=m=>{if(!m||!m.isMeshStandardMaterial)return m;if(PH.has(m))return PH.get(m);const r=m.roughness==null?.8:m.roughness,me=m.metalness||0;
+  const p=new T.MeshPhongMaterial({color:m.color,map:m.map,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity,emissiveMap:m.emissiveMap,transparent:m.transparent,opacity:m.opacity,side:m.side,flatShading:m.flatShading,alphaTest:m.alphaTest,depthWrite:m.depthWrite,vertexColors:m.vertexColors,shininess:Math.max(4,(1-r)*(1-r)*90),specular:new T.Color(1,1,1).multiplyScalar(Math.min(.6,.03+.45*me*(1-r)+.12*(1-r)*(1-r)))});
+  if(me>.3)p.color.multiplyScalar(1-.35*me);p.name=m.name;PH.set(m,p);m.dispose();return p};
+  S.traverse(o=>{if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(cv2):cv2(o.material)})}
  applyPose('guitar');
  G.visible=true;R.compile(S,cam);G.visible=false;
  setLang(LANG);ui();requestAnimationFrame(loop);
