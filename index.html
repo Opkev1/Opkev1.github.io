@@ -985,6 +985,10 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
   const st=SH.localToWorld(d.base.clone());st.lerp(pw,e).addScaledVector(YA,Math.sin(e*Math.PI)*.15);d.m.position.copy(SH.worldToLocal(st));
   fdq.setFromAxisAngle(YA,(1-e)*Math.PI*2+(fly.a===1?Math.sin(t*1.1)*.15:0));fq.copy(cam.quaternion).multiply(fdq).multiply(RYM);
   SH.getWorldQuaternion(fq2);const s0=fq2.clone();s0.slerp(fq,Math.min(1,e*2.5));d.m.quaternion.copy(fq2.invert().multiply(s0))}
+ const DBG=/[?&]debug/.test(location.search);let dbgEl=null,dbgN=0,dbgT=0,dbgGpu='?';
+ if(DBG){dbgEl=document.createElement('div');dbgEl.style.cssText='position:fixed;left:8px;bottom:8px;z-index:99;background:#000c;color:#0f0;font:12px/1.5 monospace;padding:8px 10px;border-radius:6px;white-space:pre;pointer-events:none';document.body.appendChild(dbgEl);
+  try{const gl=R.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');dbgGpu=e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){}}
+ function dbgTick(now){dbgN++;if(now-dbgT<1000)return;const i=R.info.render;dbgEl.textContent='GPU: '+dbgGpu+'\nFPS: '+dbgN+'\n像素: '+Math.round(innerWidth*innerHeight*R.getPixelRatio()**2/1e4)/100+'M  DPR '+devicePixelRatio+'\nDraw calls: '+i.calls+'  三角面: '+i.triangles+'\n材质程序: '+(R.info.programs||[]).length;dbgN=0;dbgT=now}
  let lastPick=0,shadowDirty=1,frame=0,lastAct=0,lastDraw=0;
  const kick=()=>{lastAct=performance.now()};
  addEventListener('pointermove',kick,{passive:true});addEventListener('pointerdown',kick);addEventListener('wheel',kick,{passive:true});addEventListener('keydown',kick);let away=false;addEventListener('blur',()=>away=true);addEventListener('focus',()=>{away=false;kick()});document.addEventListener('visibilitychange',()=>{away=document.hidden;if(!away)kick()});let slow=0,fast=0;
@@ -997,7 +1001,7 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
   if(idle>8000&&!shadowDirty&&!hoverEv){clock.getDelta();return}
   const gap=now-lastDraw;if(gap<(active?15:100))return;
   if(active&&lastDraw){if(gap>40){if(++slow>60&&QS>.85){QS-=.15;slow=0;R.setPixelRatio(PR())}}else{slow=0;if(gap<24&&++fast>300&&QS<1){QS=Math.min(1,QS+.15);fast=0;R.setPixelRatio(PR())}}}
-  lastDraw=now;
+  lastDraw=now;if(DBG)dbgTick(now);
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
   if(tw){tw.t+=dt/tw.d;const k=tw.t>=1?1:ease(tw.t);cur.p.lerpVectors(tw.a.p,tw.b.p,k);cur.l.lerpVectors(tw.a.l,tw.b.l,k);if(tw.t>=1){const f=tw.done;tw=null;f&&f()}}
   if(state==='room'&&free&&!tw){if(!drag)yaw+=(yawT-yaw)*Math.min(1,dt*(RM?60:8));const rv=roomView(yaw);cur.p.copy(rv.p);cur.l.copy(rv.l)}
