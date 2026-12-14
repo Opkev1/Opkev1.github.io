@@ -94,6 +94,7 @@ dt{color:var(--mute)}dd{margin:0}
 .plaque .num{font-size:13px;color:#8a7f78;grid-column:1/-1;margin-top:8px}
 .load{position:fixed;inset:0;z-index:9;display:grid;place-items:center;background:var(--night);color:#f6ede4;font-size:16px;transition:opacity .6s}
 .load.done{opacity:0;pointer-events:none}
+.tvp{position:fixed;z-index:4;display:none;background:#000;box-shadow:0 0 0 2px #000}.tvp.on{display:block}.tvp iframe{width:100%;height:100%;border:0;display:block}.tvp button{position:absolute;right:0;top:calc(100% + 10px);min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,240,225,.25);background:rgba(30,24,32,.85);color:#f6ede4;font:inherit;font-size:14px;cursor:pointer}
 .playov{z-index:9;background:rgba(5,5,8,.85)}
 .pbox{width:min(1280px,94vw,calc((100vh - 120px)*16/9));display:flex;flex-direction:column;background:#0b0b0e;border:1px solid #2a2635;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.7)}
 .pbar{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 16px;color:#ece8f4;background:#141218}
@@ -209,7 +210,7 @@ button.play{width:100%;border:0;cursor:pointer;font-family:inherit}
  <div class="win" id="win" hidden><div class="tb"><b id="wt"></b><button id="wx" aria-label="关闭窗口">×</button></div><div class="wb" id="wb"></div></div>
  <div class="task"><span class="logo"></span><span id="tasks"></span><span id="clock"></span></div>
 </div></div>
-<div class="ov playov" id="playOv" hidden><div class="pbox"><div class="pbar"><b id="ptitle"></b><span><button id="pfs" aria-label="Fullscreen">⛶</button><button id="pclose" aria-label="Close">×</button></span></div><div class="pfr" id="pfr"></div></div></div>
+<div class="tvp" id="tvPlay"><div id="tvfr" style="width:100%;height:100%"></div><button id="tvfs">⛶ 全屏</button></div><div class="ov playov" id="playOv" hidden><div class="pbox"><div class="pbar"><b id="ptitle"></b><span><button id="pfs" aria-label="Fullscreen">⛶</button><button id="pclose" aria-label="Close">×</button></span></div><div class="pfr" id="pfr"></div></div></div>
 <div class="tip" id="tip"></div>
 <div class="bub" id="bub">想了解我些什么？点点看吧</div>
 <div class="hint" id="hint"></div>
@@ -231,7 +232,7 @@ const GAMES=[
  {t:'EcoHarmony',en:'Figma · 个人项目',y:2022,g:'严肃游戏 · UX 设计',eng:'Figma',role:'个人项目',d:'一款以情感体验设计为核心的交互式严肃游戏。',c:['#c8503b','#fff1d6'],m:'hills',url:'https://www.pengkaiou.com/ecoharmony'},
  {t:'Shadow',en:'Acerola Jam 0',y:2024,g:'解谜 · Game Jam',eng:'—',role:'2 人团队',d:'一款基于投影切换和空间交互的解谜游戏。',c:['#1f3b73','#9ad1ff'],m:'dots',url:'https://www.pengkaiou.com/shadow'},
  {t:'Cheesy Escape',en:'Ludum Dare 56',y:2024,g:'解谜 · Game Jam',eng:'Unity',role:'3 人团队',d:'利用「吃东西改变体型」的机制，让同一个动作带来两种效果。',c:['#232027','#e8c372'],m:'tri',url:'https://www.pengkaiou.com/cheesy-escape'},
- {t:'Second Me',en:'Unity · Game Jam 团队项目',y:2026,g:'解谜 · 冒险',eng:'Unity',role:'Game Jam 团队项目',d:'录下自己的一段移动轨迹，再把它回放成「另一个自己」，和过去的自己配合解谜。录制的先后顺序会影响回放。',c:['#0f2a2e','#7fd1b8'],m:'rings',url:'https://pengkai-ou.itch.io/second-me'}];
+ {t:'Second Me',en:'Unity · Game Jam 团队项目',y:2026,g:'解谜 · 冒险',eng:'Unity',role:'Game Jam 团队项目',d:'录下自己的一段移动轨迹，再把它回放成「另一个自己」，和过去的自己配合解谜。录制的先后顺序会影响回放。',c:['#0f2a2e','#7fd1b8'],m:'rings',url:'https://pengkai-ou.itch.io/second-me',play:'https://itch.io/embed-upload/20885286?color=111111'}];
 const ART=[
  {t:'潮汐 No.3',y:2025,k:'数字绘画 · 《雾港邮差》概念图',d:'港口清晨的第一班潮水。为了找到雾的颜色，我画了二十多张色稿，最后留下这张偏暖的。',p:['#1e4d6b','#e9b872','#f4efe6'],m:'sun'},
  {t:'藤蔓练习',y:2024,k:'像素画 · 64×80',d:'《方块园丁》里藤蔓生长的节奏研究：每一格都要读得出方向。',p:['#2f4a3a','#9cc58a','#f1e3b5'],m:'grid'},
@@ -349,10 +350,11 @@ async function main(){
  try{await Promise.race([Promise.all([document.fonts.load('700 30px "Noto Sans SC"',allText),document.fonts.load('500 20px Sora','Fog 2025')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
 
  const canvas=$('#c');
- const R=new T.WebGLRenderer({canvas,antialias:devicePixelRatio<1.5,powerPreference:'low-power'});
- let QS=1;const PR=()=>Math.max(.8,QS*Math.min(devicePixelRatio,1.5,Math.sqrt(2.2e6/(innerWidth*innerHeight))));R.setPixelRatio(PR());R.setSize(innerWidth,innerHeight);
+ const R=new T.WebGLRenderer({canvas,antialias:true});
+ let QS=1,SOFT=false;try{const gl=R.getContext(),e=gl.getExtension('WEBGL_debug_renderer_info');SOFT=/SwiftShader|Basic Render|llvmpipe|Software/i.test(e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):'')}catch(e){}
+ const PR=()=>SOFT?Math.min(.75,Math.sqrt(.9e6/(innerWidth*innerHeight))):Math.max(.8,QS*Math.min(devicePixelRatio,2,Math.sqrt(7e6/(innerWidth*innerHeight))));R.setPixelRatio(PR());R.setSize(innerWidth,innerHeight);
  R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.08;
- R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;
+ R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;if(SOFT)R.shadowMap.enabled=false;
  const S=new T.Scene();S.background=new T.Color('#221a26');
  const cam=new T.PerspectiveCamera(46,innerWidth/innerHeight,.05,120);
  const ANI=Math.min(8,R.capabilities.getMaxAnisotropy());
@@ -777,6 +779,7 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
  function viewFor(v,a){
   if(v==='room')return roomView(yawT);
   if(v==='shelf')return fit(V(3.7,1.3,3.2),V(-1,.28,0),2.3,1.8,selDisc>=0);
+  if(v==='tv')return fit(V(1.9,1.42,-3.895),V(0,0,1),.5,1.86);
   if(v==='jersey')return fit(V(-.2,2.2,-3.9),V(0,-.05,1),1.1,1.0);
   if(v==='trophy'){if(selHob>=0&&HOB[selHob]){const bb=new T.Box3().setFromObject(HOB[selHob]),c=bb.getCenter(V(0,0,0)),sz=bb.getSize(V(0,0,0)),m=Math.max(sz.x,sz.y,sz.z);return fit(c,V(-1,.35,0),Math.max(.4,m*1.7),Math.max(.3,m*1.4),true)}return fit(V(3.7,1.05,-.6),V(-1,.22,0),2.5,2.5,false)}
   if(v==='desk'||v==='about')return fit(V(-3.45,.8,1.3),V(1,1.4,0),1.5,1.6);
@@ -786,7 +789,7 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
   if(v==='gal'){const x=-4.6-3.5*a;return {p:V(x,1.6,0),l:V(x-6,1.2,0)}}
   if(v==='paint'){const P=paintings[a],d=Math.min(2.9,Math.max(2.1,.75/(tanH()*cam.aspect)));const yo=wide()?0:.25;return {p:V(P.x,1.5-yo,P.side*(1.58-d)),l:V(P.x,1.5-yo,P.side*1.58)}}
  }
- const FACE={jersey:[0,3],trophy:[2,3],shelf:[2,3],gal:[0,1],paint:[0,1],about:[0,1],desk:[0,1],pc:[0,1],work:[0,1],contact:[0,1]};
+ const FACE={tv:[0,3],jersey:[0,3],trophy:[2,3],shelf:[2,3],gal:[0,1],paint:[0,1],about:[0,1],desk:[0,1],pc:[0,1],work:[0,1],contact:[0,1]};
  let selHob=-1,state='room',galIdx=0,curPaint=-1,hoverDisc=-1,selDisc=-1,hovered=null,tw=null,yaw=Q/2,yawT=Q/2,free=true,look=0,lookT=0,drag=null;
  const near=ks=>{let best=null;ks.forEach(k=>{let d=(Q/2+k*Q-yawT)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(best===null||Math.abs(d)<Math.abs(best))best=d});return yawT+best};
  const cur=viewFor('room');
@@ -795,7 +798,7 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
 
  /* ========= 界面 ========= */
  const panel=$('#panel'),pc=$('#pc'),tip=$('#tip'),card=$('#card'),plq=$('#plaque');
- const hintFor=st=>({jersey:'',trophy:tt('点奖杯、奖牌和运动装备看详细信息 · 点空白处返回','Click a trophy, medal or piece of gear for details · Click empty space to go back'),desk:tt('点工牌看我的信息 · 点显示器打开电脑 · 点空白处返回','Click the badge to meet me · Click the monitor to use the PC · Click empty space to go back'),pc:'',shelf:NOHOVER?tt('点一下光碟让它弹出，再点一下查看详情','Tap a disc to pop it up, tap again for details'):tt('把鼠标移到光碟上，它会弹出来；点击查看详情','Hover a disc to pop it up; click for details'),gal:tt('点屏幕上半部分往前走，下半部分往后退 · 点两边的画近看','Click the top half to walk forward, the bottom half to step back · Click a painting to look closer'),paint:tt('← → 切换作品 · Esc 回到走廊','← → switch artworks · Esc back to the hall'),about:'',work:''})[st]||'';
+ const hintFor=st=>({jersey:'',trophy:tt('点奖杯、奖牌和运动装备看详细信息 · 点空白处返回','Click a trophy, medal or piece of gear for details · Click empty space to go back'),desk:tt('点工牌看我的信息 · 点显示器打开电脑 · 点空白处返回','Click the badge to meet me · Click the monitor to use the PC · Click empty space to go back'),pc:'',tv:tt('点电视外的地方返回','Click outside the TV to go back'),shelf:NOHOVER?tt('点一下光碟让它弹出，再点一下查看详情','Tap a disc to pop it up, tap again for details'):tt('把鼠标移到光碟上，它会弹出来；点击查看详情','Hover a disc to pop it up; click for details'),gal:tt('点屏幕上半部分往前走，下半部分往后退 · 点两边的画近看','Click the top half to walk forward, the bottom half to step back · Click a painting to look closer'),paint:tt('← → 切换作品 · Esc 回到走廊','← → switch artworks · Esc back to the hall'),about:'',work:''})[st]||'';
  const roomHint=()=>`${tt(CORNER[cornerIdx(yawT)],CORNER_E[cornerIdx(yawT)])} · ${NOHOVER?tt('左右滑动转动房间，点物件探索','Swipe to turn the room, tap things to explore'):tt('拖动鼠标转动房间，点击物件探索','Drag to turn the room, click things to explore')}`;
  const lbl=a=>({jersey:tt('11 号球衣','No. 11 jersey'),trophy:tt('手办柜','Display cabinet'),desk:tt('电竞桌','Gaming desk'),pc:tt('打开电脑','Open the PC'),badge:tt('工牌','Badge'),shelf:tt('游戏光碟柜','Game disc shelf'),about:tt('关于我','About me'),work:tt('经历','Experience'),gallery:tt('走进作品画廊','Enter the gallery'),forward:tt('往前走','Walk forward'),home:tt('回到房间','Back to the room')})[a];
  const note=()=>`<p class="note">${tt('示例内容，发来你的真实信息后替换。','Sample content, to be replaced with real details.')}</p>`;
@@ -842,7 +845,7 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===nv));
   $('#hint').textContent=state==='room'?roomHint():hintFor(state);$('#hint').style.opacity=(state==='paint'||state==='about'||state==='pc'||panel.classList.contains('open'))?0:1;
   if(state==='work')openPanel(html.work(),'work');else if(selDisc<0&&selHob<0)closePanel();
-  if(state!=='about')badgeOv.hidden=true;
+  if(state!=='about')badgeOv.hidden=true;if(state!=='tv')hideTV();
   if(state!=='pc'){pcOv.hidden=true;pwin.hidden=true;$('#tasks').innerHTML=''}
   if(state==='paint'){fillPlaque(curPaint);plq.classList.add('on')}else plq.classList.remove('on');
  }
@@ -857,7 +860,7 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
   FW.visible=false;
   const setG=on=>{G.visible=on;galLights.forEach(l=>{l.intensity=on?.85:0;l.visible=on});gAmb.intensity=on?.12:0;gAmb.visible=on;shadowDirty=1};
   if(wasG!==inG){tw=null;const fd=$('#fade');fd.classList.add('on');clearTimeout(go.t);go.t=setTimeout(()=>{setG(inG);const b=viewFor(v,a);cur.p.copy(b.p);cur.l.copy(b.l);if(v==='room'){yaw=yawT;free=true}kick();fd.classList.remove('on')},RM?0:330)}
-  else tweenTo(viewFor(v,a),()=>{shadowDirty=1;if(v==='room'){yaw=yawT;free=true}if(v==='pc')showPC()});
+  else tweenTo(viewFor(v,a),()=>{shadowDirty=1;if(v==='room'){yaw=yawT;free=true}if(v==='pc')showPC();if(v==='tv')showTV()});
   ui();
  }
  function openGame(i){selDisc=i;hoverDisc=i;hideCard();openPanel(html.game(i),'game');$('#hint').style.opacity=0;tweenTo(viewFor('shelf'))}
@@ -939,7 +942,12 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
  $('#pprev').addEventListener('click',()=>go('paint',(curPaint+ART.length-1)%ART.length));
  $('#pnext').addEventListener('click',()=>go('paint',(curPaint+1)%ART.length));
  const playOv=$('#playOv'),pfr=$('#pfr');
- function openPlay(i){const g=GAMES[i];if(!g.play)return;$('#ptitle').textContent=g.t;pfr.innerHTML='';const f=document.createElement('iframe');f.src=g.play;f.allow='autoplay; fullscreen *; gamepad';f.setAttribute('allowfullscreen','true');pfr.appendChild(f);playOv.hidden=false}
+ const tvP=$('#tvPlay'),tvF=$('#tvfr');let tvGame=-1,tvOn=false;const TVC=[V(1.03,1.9,-3.895),V(2.77,.94,-3.895)],tvA=V(0,0,0),tvB=V(0,0,0);
+ function placeTV(){cam.updateMatrixWorld();tvA.copy(TVC[0]).project(cam);tvB.copy(TVC[1]).project(cam);const x0=(tvA.x+1)/2*innerWidth,y0=(1-tvA.y)/2*innerHeight,x1=(tvB.x+1)/2*innerWidth,y1=(1-tvB.y)/2*innerHeight;Object.assign(tvP.style,{left:x0+'px',top:y0+'px',width:(x1-x0)+'px',height:(y1-y0)+'px'})}
+ function showTV(){if(state!=='tv'||tvGame<0)return;tvF.innerHTML='';const f=document.createElement('iframe');f.src=GAMES[tvGame].play;f.allow='autoplay; fullscreen *; gamepad';f.setAttribute('allowfullscreen','true');tvF.appendChild(f);placeTV();tvP.classList.add('on');tvOn=true}
+ function hideTV(){if(!tvOn&&!tvF.innerHTML)return;tvOn=false;tvP.classList.remove('on');tvF.innerHTML=''}
+ $('#tvfs').addEventListener('click',()=>{const f=tvF.querySelector('iframe');if(f)try{(f.requestFullscreen||f.webkitRequestFullscreen).call(f)}catch(err){}});
+ function openPlay(i){const g=GAMES[i];if(!g.play)return;tvGame=i;closePanel();go('tv');return;$('#ptitle').textContent=g.t;pfr.innerHTML='';const f=document.createElement('iframe');f.src=g.play;f.allow='autoplay; fullscreen *; gamepad';f.setAttribute('allowfullscreen','true');pfr.appendChild(f);playOv.hidden=false}
  const closePlay=()=>{pfr.innerHTML='';playOv.hidden=true};
  $('#pclose').addEventListener('click',closePlay);playOv.addEventListener('click',e=>{if(e.target===playOv)closePlay()});
  $('#pfs').addEventListener('click',()=>{const f=pfr.querySelector('iframe')||pfr;try{(f.requestFullscreen||f.webkitRequestFullscreen).call(f)}catch(err){}});
@@ -999,8 +1007,8 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
   const idle=now-lastAct,active=idle<1500;
   if(away&&!moving)return;
   if(idle>8000&&!shadowDirty&&!hoverEv){clock.getDelta();return}
-  const gap=now-lastDraw;if(gap<(active?15:100))return;
-  if(active&&lastDraw){if(gap>40){if(++slow>60&&QS>.85){QS-=.15;slow=0;R.setPixelRatio(PR())}}else{slow=0;if(gap<24&&++fast>300&&QS<1){QS=Math.min(1,QS+.15);fast=0;R.setPixelRatio(PR())}}}
+  const gap=now-lastDraw;if(gap<(active?(SOFT?33:15):100))return;
+  if(active&&lastDraw&&!SOFT){if(gap>40){if(++slow>60&&QS>.85){QS-=.15;slow=0;R.setPixelRatio(PR())}}else{slow=0;if(gap<24&&++fast>300&&QS<1){QS=Math.min(1,QS+.15);fast=0;R.setPixelRatio(PR())}}}
   lastDraw=now;if(DBG)dbgTick(now);
   const dt=Math.min(clock.getDelta(),.1),t=clock.elapsedTime;
   if(tw){tw.t+=dt/tw.d;const k=tw.t>=1?1:ease(tw.t);cur.p.lerpVectors(tw.a.p,tw.b.p,k);cur.l.lerpVectors(tw.a.l,tw.b.l,k);if(tw.t>=1){const f=tw.done;tw=null;f&&f()}}
@@ -1008,7 +1016,7 @@ const s1=P(.03,.012,.12,sc,.03,.125,-.07,.2,.35,.1);const s2=P(.025,.01,.09,sc,-
   look+=(lookT-look)*Math.min(1,dt*(drag?20:5));
   cam.position.copy(cur.p);L.copy(cur.l);
   if(Math.abs(look)>1e-4&&(state==='gal'||state==='paint'))L.sub(cur.p).applyAxisAngle(up,look).add(cur.p);
-  cam.lookAt(L);
+  cam.lookAt(L);if(tvOn)placeTV();
   badgeStep(dt,t);flyStep(dt,t);
   if(hoverEv&&!drag&&now-lastPick>90){lastPick=now;setHover(pick(hoverEv),hoverEv);hoverEv=null}
   if(shadowDirty||(active&&++frame%30===0)){R.shadowMap.needsUpdate=true;shadowDirty=0}
